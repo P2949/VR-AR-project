@@ -1,3 +1,4 @@
+
 using TMPro;
 using UnityEngine;
 
@@ -21,15 +22,23 @@ public class ResourceTimer : MonoBehaviour
 
     private void Update()
     {
+        ConsumeOxygen(Time.deltaTime);
+    }
+
+    public void ConsumeOxygen(float seconds)
+    {
         if (GameManager.Instance == null)
             return;
 
         if (GameManager.Instance.State != GameState.Playing)
             return;
 
+        if (seconds <= 0f)
+            return;
+
         RemainingTime = Mathf.Max(
             0f,
-            RemainingTime - Time.deltaTime
+            RemainingTime - seconds
         );
 
         UpdateTimerDisplay();
