@@ -8,8 +8,7 @@ public class PhoneLook : MonoBehaviour
     // The phone sensor's neutral orientation does not match
     // an upright Unity camera. Rotate that coordinate frame
     // by 90 degrees around X.
-    private static readonly Quaternion SensorToCamera =
-        Quaternion.Euler(90f, 0f, 0f);
+    private static readonly Quaternion SensorToCamera = Quaternion.Euler(90f, 0f, 0f);
 
     private void OnEnable()
     {
@@ -41,12 +40,7 @@ public class PhoneLook : MonoBehaviour
 
         Quaternion attitude = attitudeSensor.attitude.ReadValue();
 
-        Quaternion unityAttitude = new Quaternion(
-            attitude.x,
-            attitude.y,
-            -attitude.z,
-            -attitude.w
-        );
+        Quaternion unityAttitude = new Quaternion(attitude.x, attitude.y, -attitude.z, -attitude.w);
 
         transform.localRotation = SensorToCamera * unityAttitude;
     }

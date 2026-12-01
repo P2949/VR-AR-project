@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class ThreatManager : MonoBehaviour
@@ -12,21 +11,26 @@ public class ThreatManager : MonoBehaviour
 
     [SerializeField, Range(0f, 1f)]
     private float minimumLightMultiplier = 0.25f;
-    [SerializeField]
-private AnimationCurve disturbanceCurve = new AnimationCurve(
-    new Keyframe(0f, 0f),
-    new Keyframe(0.10f, 1f),
-    new Keyframe(0.34f, 0.95f),
-    new Keyframe(0.52f, 0.5f),
-    new Keyframe(0.70f, 0.45f),
-    new Keyframe(1f, 0f)
-);
 
-    [SerializeField] private Light roomLight;
-    [SerializeField] private AudioSource atmosphereAudio;
+    [SerializeField]
+    private AnimationCurve disturbanceCurve = new AnimationCurve(
+        new Keyframe(0f, 0f),
+        new Keyframe(0.10f, 1f),
+        new Keyframe(0.34f, 0.95f),
+        new Keyframe(0.52f, 0.5f),
+        new Keyframe(0.70f, 0.45f),
+        new Keyframe(1f, 0f)
+    );
+
+    [SerializeField]
+    private Light roomLight;
+
+    [SerializeField]
+    private AudioSource atmosphereAudio;
 
     [Header("Ventilation Threat")]
-    [SerializeField] private bool enableVentEncounter = false;
+    [SerializeField]
+    private bool enableVentEncounter = false;
 
     [SerializeField, Min(0f)]
     private float ventAttackTime = 15f;
@@ -37,9 +41,27 @@ private AnimationCurve disturbanceCurve = new AnimationCurve(
     [SerializeField, Min(0f)]
     private float oxygenPenalty = 15f;
 
-    [SerializeField] private ResourceTimer resourceTimer;
-    [SerializeField] private GameObject ventWarningIndicator;
-    [SerializeField] private GameObject ventWarningUI;
+    [SerializeField]
+    private ResourceTimer resourceTimer;
+
+    [SerializeField]
+    private GameObject ventWarningIndicator;
+
+    [SerializeField]
+    private GameObject ventWarningUI;
+
+    [Header("Ventilation Audio")]
+    [SerializeField]
+    private AudioSource ventAttackAudio;
+
+    [SerializeField]
+    private AudioSource ventFeedbackAudio;
+
+    [SerializeField]
+    private AudioClip ventSealClip;
+
+    [SerializeField]
+    private AudioClip ventFailureClip;
 
     [Header("Recovery")]
     [SerializeField, Min(0f)]
@@ -52,11 +74,9 @@ private AnimationCurve disturbanceCurve = new AnimationCurve(
     private float originalLightIntensity;
 
     private bool IsPlaying =>
-        GameManager.Instance != null &&
-        GameManager.Instance.State == GameState.Playing;
+        GameManager.Instance != null && GameManager.Instance.State == GameState.Playing;
 
-    private float StateElapsed =>
-        elapsedTime - stateStartTime;
+    private float StateElapsed => elapsedTime - stateStartTime;
 
     private void Awake()
     {
@@ -140,45 +160,49 @@ private AnimationCurve disturbanceCurve = new AnimationCurve(
     }
 
     private void UpdateAtmosphericEvent()
-{
-    float progress = Mathf.Clamp01(
-        StateElapsed / atmosphereDuration
-    );
-
-    float dimAmount = Mathf.Clamp01(
-        disturbanceCurve.Evaluate(progress)
-    );
-
-    if (roomLight != null)
     {
-        roomLight.intensity = Mathf.Lerp(
-            originalLightIntensity,
-            originalLightIntensity * minimumLightMultiplier,
-            dimAmount
-        );
+        float progress = Mathf.Clamp01(StateElapsed / atmosphereDuration);
+
+        float dimAmount = Mathf.Clamp01(disturbanceCurve.Evaluate(progress));
+
+        if (roomLight != null)
+        {
+            roomLight.intensity = Mathf.Lerp(
+                originalLightIntensity,
+                originalLightIntensity * minimumLightMultiplier,
+                dimAmount
+            );
+        }
+
+        if (progress >= 1f)
+        {
+            RestoreAtmosphere();
+
+            SetState(enableVentEncounter ? ThreatState.WaitingForVent : ThreatState.Finished);
+        }
     }
 
-    if (progress >= 1f)
+    private void StopVentAttackAudio()
     {
-        RestoreAtmosphere();
-
-        SetState(
-            enableVentEncounter
-                ? ThreatState.WaitingForVent
-                : ThreatState.Finished
-        );
+        if (ventAttackAudio != null)
+        {
+            ventAttackAudio.Stop();
+        }
     }
-}
+
+    private void PlayVentFeedback(AudioClip clip)
+    {
+        if (ventFeedbackAudio != null && clip != null)
+        {
+            ventFeedbackAudio.PlayOneShot(clip);
+        }
+    }
 
     private void BeginVentAttack()
     {
-        if (resourceTimer == null ||
-            ventWarningIndicator == null ||
-            ventWarningUI == null)
+        if (resourceTimer == null || ventWarningIndicator == null || ventWarningUI == null)
         {
-            Debug.LogWarning(
-                "Vent encounter references are incomplete."
-            );
+            Debug.LogWarning("Vent encounter references are incomplete.");
 
             FinishThreats();
             return;
@@ -186,6 +210,11 @@ private AnimationCurve disturbanceCurve = new AnimationCurve(
 
         SetState(ThreatState.VentWarning);
         SetVentWarning(true);
+
+        if (ventAttackAudio != null)
+        {
+            ventAttackAudio.Play();
+        }
 
         Debug.Log("Monster is attacking the ventilation system.");
     }
@@ -201,18 +230,20 @@ private AnimationCurve disturbanceCurve = new AnimationCurve(
     private void ResolveVentAttack(bool defended)
     {
         SetVentWarning(false);
+        StopVentAttackAudio();
         SetState(ThreatState.Cooldown);
 
         if (defended)
         {
+            PlayVentFeedback(ventSealClip);
+
             Debug.Log("Ventilation attack repelled.");
         }
         else
         {
-            Debug.Log(
-                $"Ventilation defence failed. " +
-                $"Oxygen lost: {oxygenPenalty}s."
-            );
+            PlayVentFeedback(ventFailureClip);
+
+            Debug.Log($"Ventilation defence failed. " + $"Oxygen lost: {oxygenPenalty}s.");
 
             resourceTimer.ConsumeOxygen(oxygenPenalty);
         }
@@ -247,6 +278,13 @@ private AnimationCurve disturbanceCurve = new AnimationCurve(
     private void FinishThreats()
     {
         RestoreAtmosphere();
+        StopVentAttackAudio();
+
+        if (ventFeedbackAudio != null)
+        {
+            ventFeedbackAudio.Stop();
+        }
+
         SetVentWarning(false);
         SetState(ThreatState.Finished);
     }
@@ -254,6 +292,13 @@ private AnimationCurve disturbanceCurve = new AnimationCurve(
     private void OnDisable()
     {
         RestoreAtmosphere();
+        StopVentAttackAudio();
+
+        if (ventFeedbackAudio != null)
+        {
+            ventFeedbackAudio.Stop();
+        }
+
         SetVentWarning(false);
         State = ThreatState.Finished;
     }
@@ -261,9 +306,7 @@ private AnimationCurve disturbanceCurve = new AnimationCurve(
     [ContextMenu("Test Atmospheric Event")]
     private void TestAtmosphericEvent()
     {
-        if (Application.isPlaying &&
-            IsPlaying &&
-            State == ThreatState.WaitingForAtmosphere)
+        if (Application.isPlaying && IsPlaying && State == ThreatState.WaitingForAtmosphere)
         {
             BeginAtmosphericEvent();
         }
@@ -272,9 +315,7 @@ private AnimationCurve disturbanceCurve = new AnimationCurve(
     [ContextMenu("Test Vent Attack")]
     private void TestVentAttack()
     {
-        if (Application.isPlaying &&
-            IsPlaying &&
-            State == ThreatState.WaitingForVent)
+        if (Application.isPlaying && IsPlaying && State == ThreatState.WaitingForVent)
         {
             BeginVentAttack();
         }

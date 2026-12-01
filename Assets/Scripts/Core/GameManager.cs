@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -9,10 +8,17 @@ public class GameManager : MonoBehaviour
     public GameState State { get; private set; } = GameState.Playing;
 
     [Header("UI")]
-    [SerializeField] private GameObject winPanel;
-    [SerializeField] private GameObject losePanel;
-    [SerializeField] private GameObject interactionReticle;
-    [SerializeField] private GameObject oxygenText;
+    [SerializeField]
+    private GameObject winPanel;
+
+    [SerializeField]
+    private GameObject losePanel;
+
+    [SerializeField]
+    private GameObject interactionReticle;
+
+    [SerializeField]
+    private GameObject oxygenText;
 
     private void Awake()
     {
@@ -83,9 +89,7 @@ public class GameManager : MonoBehaviour
 
     public void RestartGame()
     {
-        SceneManager.LoadScene(
-            SceneManager.GetActiveScene().buildIndex
-        );
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     private void SetGameplayUIVisible(bool visible)
