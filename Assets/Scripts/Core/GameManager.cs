@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -9,7 +10,9 @@ public class GameManager : MonoBehaviour
 
     [Header("UI")]
     [SerializeField] private GameObject winPanel;
+    [SerializeField] private GameObject losePanel;
     [SerializeField] private GameObject interactionReticle;
+    [SerializeField] private GameObject oxygenText;
 
     private void Awake()
     {
@@ -28,9 +31,19 @@ public class GameManager : MonoBehaviour
             winPanel.SetActive(false);
         }
 
-        if (interactionReticle != null)
+        if (losePanel != null)
         {
-            interactionReticle.SetActive(true);
+            losePanel.SetActive(false);
+        }
+
+        SetGameplayUIVisible(true);
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
         }
     }
 
@@ -43,10 +56,7 @@ public class GameManager : MonoBehaviour
 
         Debug.Log("Game won.");
 
-        if (interactionReticle != null)
-        {
-            interactionReticle.SetActive(false);
-        }
+        SetGameplayUIVisible(false);
 
         if (winPanel != null)
         {
@@ -62,6 +72,13 @@ public class GameManager : MonoBehaviour
         State = GameState.Lost;
 
         Debug.Log("Game lost.");
+
+        SetGameplayUIVisible(false);
+
+        if (losePanel != null)
+        {
+            losePanel.SetActive(true);
+        }
     }
 
     public void RestartGame()
@@ -69,5 +86,18 @@ public class GameManager : MonoBehaviour
         SceneManager.LoadScene(
             SceneManager.GetActiveScene().buildIndex
         );
+    }
+
+    private void SetGameplayUIVisible(bool visible)
+    {
+        if (interactionReticle != null)
+        {
+            interactionReticle.SetActive(visible);
+        }
+
+        if (oxygenText != null)
+        {
+            oxygenText.SetActive(visible);
+        }
     }
 }
