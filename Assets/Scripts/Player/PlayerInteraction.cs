@@ -1,13 +1,51 @@
+using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
+[DefaultExecutionOrder(100)]
 public class PlayerInteraction : MonoBehaviour
 {
+    [Header("Interaction")]
     [SerializeField]
     private Camera playerCamera;
 
-    [SerializeField]
+    [SerializeField, Min(0.1f)]
     private float interactionDistance = 6f;
+
+    [Header("Focus Feedback")]
+    [SerializeField]
+    private Image focusReticle;
+
+    [SerializeField]
+    private TMP_Text interactionPromptText;
+
+    [SerializeField]
+    private Color neutralColor = Color.white;
+
+    [SerializeField]
+    private Color focusedColor = new Color(0.4f, 1f, 0.6f);
+
+    [SerializeField, Min(1f)]
+    private float neutralReticleSize = 8f;
+
+    [SerializeField, Min(1f)]
+    private float focusedReticleSize = 12f;
+
+    [Header("Debugging")]
+    [SerializeField]
+    private bool logFocusChanges;
+
+    public MonoBehaviour CurrentTarget { get; private set; }
+
+    public float FocusDuration { get; private set; }
+
+    public event Action<MonoBehaviour> FocusEntered;
+    public event Action<MonoBehaviour> FocusExited;
+
+    private bool IsPlaying =>
+        GameManager.Instance == null || GameManager.Instance.State == GameState.Playing;
 
     private void Awake()
     {
@@ -15,21 +53,126 @@ public class PlayerInteraction : MonoBehaviour
         {
             playerCamera = Camera.main;
         }
+
+        UpdateFocusFeedback();
     }
 
     private void Update()
     {
-        if (GameManager.Instance != null && GameManager.Instance.State != GameState.Playing)
+        if (!IsPlaying || playerCamera == null)
         {
+            SetFocus(null);
             return;
         }
+
+        UpdateFocus();
 
         if (!WasInteractionPressed())
             return;
 
-        Debug.Log("Interaction press detected.");
-
         TryInteract();
+
+        if (!IsPlaying)
+        {
+            SetFocus(null);
+        }
+    }
+
+    private void UpdateFocus()
+    {
+        MonoBehaviour target = FindTarget();
+
+        if (!ReferenceEquals(CurrentTarget, target))
+        {
+            SetFocus(target);
+        }
+        else if (CurrentTarget != null)
+        {
+            FocusDuration += Time.deltaTime;
+        }
+    }
+
+    private MonoBehaviour FindTarget()
+    {
+        Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+
+        if (!Physics.Raycast(ray, out RaycastHit hit, interactionDistance))
+        {
+            return null;
+        }
+
+        MonoBehaviour target = hit.collider.GetComponent<IInteractable>() as MonoBehaviour;
+
+        if (target == null || !target.isActiveAndEnabled)
+        {
+            return null;
+        }
+
+        return target;
+    }
+
+    private void SetFocus(MonoBehaviour target)
+    {
+        if (ReferenceEquals(CurrentTarget, target))
+            return;
+
+        MonoBehaviour previousTarget = CurrentTarget;
+
+        CurrentTarget = target;
+        FocusDuration = 0f;
+
+        UpdateFocusFeedback();
+
+        if (!ReferenceEquals(previousTarget, null))
+        {
+            if (logFocusChanges && previousTarget != null)
+            {
+                Debug.Log($"Focus exited: {previousTarget.name}");
+            }
+
+            FocusExited?.Invoke(previousTarget);
+        }
+
+        if (CurrentTarget != null)
+        {
+            if (logFocusChanges)
+            {
+                Debug.Log($"Focus entered: {CurrentTarget.name}");
+            }
+
+            FocusEntered?.Invoke(CurrentTarget);
+        }
+    }
+
+    private void UpdateFocusFeedback()
+    {
+        bool hasTarget = CurrentTarget != null;
+
+        if (focusReticle != null)
+        {
+            focusReticle.color = hasTarget ? focusedColor : neutralColor;
+
+            float size = hasTarget ? focusedReticleSize : neutralReticleSize;
+
+            focusReticle.rectTransform.sizeDelta = new Vector2(size, size);
+        }
+
+        if (interactionPromptText == null)
+            return;
+
+        if (hasTarget)
+        {
+            InteractionPrompt prompt = CurrentTarget.GetComponent<InteractionPrompt>();
+
+            interactionPromptText.text = prompt != null ? prompt.Prompt : "Interact";
+
+            interactionPromptText.gameObject.SetActive(true);
+        }
+        else
+        {
+            interactionPromptText.text = string.Empty;
+            interactionPromptText.gameObject.SetActive(false);
+        }
     }
 
     private bool WasInteractionPressed()
@@ -54,25 +197,25 @@ public class PlayerInteraction : MonoBehaviour
 
     private void TryInteract()
     {
-        Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        Debug.Log("Interaction press detected.");
 
-        if (!Physics.Raycast(ray, out RaycastHit hit, interactionDistance))
+        if (
+            CurrentTarget == null
+            || !CurrentTarget.isActiveAndEnabled
+            || !(CurrentTarget is IInteractable interactable)
+        )
         {
-            Debug.Log("Interaction ray hit nothing.");
+            Debug.Log("No interactable in focus.");
             return;
         }
 
-        Debug.Log($"Interaction ray hit: {hit.collider.name}");
-
-        IInteractable interactable = hit.collider.GetComponent<IInteractable>();
-
-        if (interactable == null)
-        {
-            Debug.Log($"Object {hit.collider.name} is not interactable.");
-
-            return;
-        }
+        Debug.Log($"Interaction ray hit: {CurrentTarget.name}");
 
         interactable.Interact();
+    }
+
+    private void OnDisable()
+    {
+        SetFocus(null);
     }
 }
