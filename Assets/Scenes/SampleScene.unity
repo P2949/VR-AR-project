@@ -2219,7 +2219,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13818735ae40610f1b3a2649b6173522, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ThreatManager
-  atmosphereDelay: 8
+  atmosphereDelayRange: {x: 6, y: 12}
   atmosphereDuration: 1.4
   minimumLightMultiplier: 0.1
   disturbanceCurve:
@@ -2285,7 +2285,7 @@ MonoBehaviour:
   roomLight: {fileID: 600576329}
   atmosphereAudio: {fileID: 600576330}
   enableVentEncounter: 1
-  ventAttackTime: 15
+  ventDelayRange: {x: 4, y: 10}
   responseWindow: 10
   oxygenPenalty: 15
   resourceTimer: {fileID: 563098301}
@@ -2296,6 +2296,7 @@ MonoBehaviour:
   ventSealClip: {fileID: 8300000, guid: 68d16d1b6a0f83147a0a89d9eae570a7, type: 3}
   ventFailureClip: {fileID: 8300000, guid: 9c90ff824d8d23b8fb1cf4859cd2a515, type: 3}
   cooldownDuration: 8
+  atmosphereBetweenAttacksChance: 0.5
 --- !u!1 &967630612
 GameObject:
   m_ObjectHideFlags: 0

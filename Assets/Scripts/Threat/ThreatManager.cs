@@ -3,8 +3,8 @@ using UnityEngine;
 public class ThreatManager : MonoBehaviour
 {
     [Header("Atmospheric Event")]
-    [SerializeField, Min(0f)]
-    private float atmosphereDelay = 8f;
+    [SerializeField]
+    private Vector2 atmosphereDelayRange = new Vector2(6f, 12f);
 
     [SerializeField, Min(0.1f)]
     private float atmosphereDuration = 3f;
@@ -32,8 +32,8 @@ public class ThreatManager : MonoBehaviour
     [SerializeField]
     private bool enableVentEncounter = false;
 
-    [SerializeField, Min(0f)]
-    private float ventAttackTime = 15f;
+    [SerializeField]
+    private Vector2 ventDelayRange = new Vector2(4f, 10f);
 
     [SerializeField, Min(1f)]
     private float responseWindow = 10f;
@@ -67,11 +67,15 @@ public class ThreatManager : MonoBehaviour
     [SerializeField, Min(0f)]
     private float cooldownDuration = 8f;
 
+    [SerializeField, Range(0f, 1f)]
+    private float atmosphereBetweenAttacksChance = 0.5f;
+
     public ThreatState State { get; private set; }
 
     private float elapsedTime;
     private float stateStartTime;
     private float originalLightIntensity;
+    private float nextEventDelay;
 
     private bool IsPlaying =>
         GameManager.Instance != null && GameManager.Instance.State == GameState.Playing;
@@ -86,7 +90,7 @@ public class ThreatManager : MonoBehaviour
         }
 
         SetVentWarning(false);
-        SetState(ThreatState.WaitingForAtmosphere);
+        ScheduleAtmosphericEvent();
     }
 
     private void Update()
@@ -108,7 +112,7 @@ public class ThreatManager : MonoBehaviour
         switch (State)
         {
             case ThreatState.WaitingForAtmosphere:
-                if (elapsedTime >= atmosphereDelay)
+                if (StateElapsed >= nextEventDelay)
                 {
                     BeginAtmosphericEvent();
                 }
@@ -119,7 +123,7 @@ public class ThreatManager : MonoBehaviour
                 break;
 
             case ThreatState.WaitingForVent:
-                if (elapsedTime >= ventAttackTime)
+                if (StateElapsed >= nextEventDelay)
                 {
                     BeginVentAttack();
                 }
@@ -135,7 +139,7 @@ public class ThreatManager : MonoBehaviour
             case ThreatState.Cooldown:
                 if (StateElapsed >= cooldownDuration)
                 {
-                    FinishThreats();
+                    ScheduleNextEncounter();
                 }
                 break;
         }
@@ -147,6 +151,45 @@ public class ThreatManager : MonoBehaviour
         stateStartTime = elapsedTime;
 
         Debug.Log($"Threat state: {State}");
+    }
+
+    private float GetRandomDelay(Vector2 range)
+    {
+        float minimum = Mathf.Max(0f, Mathf.Min(range.x, range.y));
+
+        float maximum = Mathf.Max(minimum, Mathf.Max(range.x, range.y));
+
+        return Random.Range(minimum, maximum);
+    }
+
+    private void ScheduleAtmosphericEvent()
+    {
+        nextEventDelay = GetRandomDelay(atmosphereDelayRange);
+
+        SetState(ThreatState.WaitingForAtmosphere);
+
+        Debug.Log($"Next atmospheric event scheduled in {nextEventDelay:F2}s.");
+    }
+
+    private void ScheduleVentAttack()
+    {
+        nextEventDelay = GetRandomDelay(ventDelayRange);
+
+        SetState(ThreatState.WaitingForVent);
+
+        Debug.Log($"Next ventilation attack scheduled in {nextEventDelay:F2}s.");
+    }
+
+    private void ScheduleNextEncounter()
+    {
+        if (!enableVentEncounter || Random.value < atmosphereBetweenAttacksChance)
+        {
+            ScheduleAtmosphericEvent();
+        }
+        else
+        {
+            ScheduleVentAttack();
+        }
     }
 
     private void BeginAtmosphericEvent()
@@ -178,7 +221,14 @@ public class ThreatManager : MonoBehaviour
         {
             RestoreAtmosphere();
 
-            SetState(enableVentEncounter ? ThreatState.WaitingForVent : ThreatState.Finished);
+            if (enableVentEncounter)
+            {
+                ScheduleVentAttack();
+            }
+            else
+            {
+                ScheduleAtmosphericEvent();
+            }
         }
     }
 
