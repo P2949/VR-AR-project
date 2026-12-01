@@ -14,9 +14,7 @@ public class TestInteractable : MonoBehaviour, IInteractable
     {
         activated = !activated;
 
-        transform.localScale = activated
-            ? originalScale * 1.5f
-            : originalScale;
+        transform.localScale = activated ? originalScale * 1.5f : originalScale;
 
         Debug.Log($"{name} interacted with.");
     }

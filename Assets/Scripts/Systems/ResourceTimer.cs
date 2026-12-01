@@ -1,14 +1,15 @@
-
 using TMPro;
 using UnityEngine;
 
 public class ResourceTimer : MonoBehaviour
 {
     [Header("Timer Settings")]
-    [SerializeField, Min(1f)] private float duration = 180f;
+    [SerializeField, Min(1f)]
+    private float duration = 180f;
 
     [Header("UI")]
-    [SerializeField] private TMP_Text timerText;
+    [SerializeField]
+    private TMP_Text timerText;
 
     public float RemainingTime { get; private set; }
 
@@ -36,10 +37,7 @@ public class ResourceTimer : MonoBehaviour
         if (seconds <= 0f)
             return;
 
-        RemainingTime = Mathf.Max(
-            0f,
-            RemainingTime - seconds
-        );
+        RemainingTime = Mathf.Max(0f, RemainingTime - seconds);
 
         UpdateTimerDisplay();
 

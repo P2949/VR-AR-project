@@ -1,4 +1,3 @@
-
 public enum ThreatState
 {
     WaitingForAtmosphere,
@@ -6,5 +5,5 @@ public enum ThreatState
     WaitingForVent,
     VentWarning,
     Cooldown,
-    Finished
+    Finished,
 }

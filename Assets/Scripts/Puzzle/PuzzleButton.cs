@@ -2,9 +2,16 @@ using UnityEngine;
 
 public class PuzzleButton : MonoBehaviour, IInteractable
 {
-    [SerializeField] private PuzzleManager puzzleManager;
+    [SerializeField]
+    private PuzzleManager puzzleManager;
 
     private Vector3 originalScale;
+
+    [SerializeField]
+    private AudioSource interactionAudio;
+
+    [SerializeField]
+    private AudioClip pressClip;
 
     private void Awake()
     {
@@ -19,13 +26,16 @@ public class PuzzleButton : MonoBehaviour, IInteractable
             return;
         }
 
+        if (interactionAudio != null && pressClip != null)
+        {
+            interactionAudio.PlayOneShot(pressClip);
+        }
+
         puzzleManager.PressButton(this);
     }
 
     public void SetPressed(bool pressed)
     {
-        transform.localScale = pressed
-            ? originalScale * 0.8f
-            : originalScale;
+        transform.localScale = pressed ? originalScale * 0.8f : originalScale;
     }
 }

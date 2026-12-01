@@ -3,8 +3,11 @@ using UnityEngine.InputSystem;
 
 public class PlayerInteraction : MonoBehaviour
 {
-    [SerializeField] private Camera playerCamera;
-    [SerializeField] private float interactionDistance = 6f;
+    [SerializeField]
+    private Camera playerCamera;
+
+    [SerializeField]
+    private float interactionDistance = 6f;
 
     private void Awake()
     {
@@ -16,8 +19,7 @@ public class PlayerInteraction : MonoBehaviour
 
     private void Update()
     {
-        if (GameManager.Instance != null &&
-            GameManager.Instance.State != GameState.Playing)
+        if (GameManager.Instance != null && GameManager.Instance.State != GameState.Playing)
         {
             return;
         }
@@ -33,15 +35,16 @@ public class PlayerInteraction : MonoBehaviour
     private bool WasInteractionPressed()
     {
         // Explicit Android/mobile touchscreen input.
-        if (Touchscreen.current != null &&
-            Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+        if (
+            Touchscreen.current != null
+            && Touchscreen.current.primaryTouch.press.wasPressedThisFrame
+        )
         {
             return true;
         }
 
         // Desktop/editor testing.
-        if (Mouse.current != null &&
-            Mouse.current.leftButton.wasPressedThisFrame)
+        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
         {
             return true;
         }
@@ -51,14 +54,9 @@ public class PlayerInteraction : MonoBehaviour
 
     private void TryInteract()
     {
-        Ray ray = playerCamera.ViewportPointToRay(
-            new Vector3(0.5f, 0.5f, 0f)
-        );
+        Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
 
-        if (!Physics.Raycast(
-                ray,
-                out RaycastHit hit,
-                interactionDistance))
+        if (!Physics.Raycast(ray, out RaycastHit hit, interactionDistance))
         {
             Debug.Log("Interaction ray hit nothing.");
             return;
@@ -66,14 +64,11 @@ public class PlayerInteraction : MonoBehaviour
 
         Debug.Log($"Interaction ray hit: {hit.collider.name}");
 
-        IInteractable interactable =
-            hit.collider.GetComponent<IInteractable>();
+        IInteractable interactable = hit.collider.GetComponent<IInteractable>();
 
         if (interactable == null)
         {
-            Debug.Log(
-                $"Object {hit.collider.name} is not interactable."
-            );
+            Debug.Log($"Object {hit.collider.name} is not interactable.");
 
             return;
         }

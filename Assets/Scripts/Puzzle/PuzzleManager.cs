@@ -2,8 +2,11 @@ using UnityEngine;
 
 public class PuzzleManager : MonoBehaviour
 {
-    [SerializeField] private PuzzleButton[] correctSequence;
-    [SerializeField] private ExitDoor exitDoor;
+    [SerializeField]
+    private PuzzleButton[] correctSequence;
+
+    [SerializeField]
+    private ExitDoor exitDoor;
 
     private int progress;
     private bool solved;
@@ -27,9 +30,7 @@ public class PuzzleManager : MonoBehaviour
 
             progress++;
 
-            Debug.Log(
-                $"Correct button. Progress: {progress}/{correctSequence.Length}"
-            );
+            Debug.Log($"Correct button. Progress: {progress}/{correctSequence.Length}");
 
             if (progress >= correctSequence.Length)
             {
