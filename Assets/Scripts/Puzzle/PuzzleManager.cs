@@ -1,19 +1,27 @@
+using System;
 using UnityEngine;
 
-public class PuzzleManager : MonoBehaviour
+public class PuzzleManager : MonoBehaviour, IPuzzle
 {
     [SerializeField]
     private PuzzleButton[] correctSequence;
 
-    [SerializeField]
-    private ExitDoor exitDoor;
+    public bool IsSolved { get; private set; }
+
+    public bool IsAvailable { get; private set; }
+
+    public event Action<IPuzzle> Solved;
 
     private int progress;
-    private bool solved;
+
+    public void SetAvailable(bool available)
+    {
+        IsAvailable = available;
+    }
 
     public void PressButton(PuzzleButton button)
     {
-        if (solved)
+        if (!IsAvailable || IsSolved || button == null)
             return;
 
         if (correctSequence == null || correctSequence.Length == 0)
@@ -41,6 +49,7 @@ public class PuzzleManager : MonoBehaviour
         }
 
         Debug.Log("Wrong button. Puzzle reset.");
+
         ResetPuzzle();
     }
 
@@ -59,13 +68,13 @@ public class PuzzleManager : MonoBehaviour
 
     private void SolvePuzzle()
     {
-        solved = true;
+        if (IsSolved)
+            return;
+
+        IsSolved = true;
 
         Debug.Log("Puzzle solved.");
 
-        if (exitDoor != null)
-        {
-            exitDoor.Unlock();
-        }
+        Solved?.Invoke(this);
     }
 }
