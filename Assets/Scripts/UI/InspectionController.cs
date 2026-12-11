@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 [DisallowMultipleComponent]
 public class InspectionController : MonoBehaviour
@@ -13,6 +14,9 @@ public class InspectionController : MonoBehaviour
 
     [SerializeField]
     private TMP_Text descriptionText;
+
+    [SerializeField]
+    private ScrollRect descriptionScrollRect;
 
     public bool IsOpen { get; private set; }
 
@@ -36,9 +40,14 @@ public class InspectionController : MonoBehaviour
         if (!IsPlaying || IsOpen || !isActiveAndEnabled)
             return;
 
-        if (inspectionPanel == null || titleText == null || descriptionText == null)
+        if (
+            inspectionPanel == null
+            || titleText == null
+            || descriptionText == null
+            || descriptionScrollRect == null
+        )
         {
-            Debug.LogWarning("Inspection UI references are incomplete.");
+            Debug.LogWarning("Inspection UI references are incomplete.", this);
             return;
         }
 
@@ -49,7 +58,22 @@ public class InspectionController : MonoBehaviour
 
         inspectionPanel.SetActive(true);
 
+        ResetDescriptionScroll();
+
         Debug.Log($"Inspection opened: {title}");
+    }
+
+    private void ResetDescriptionScroll()
+    {
+        descriptionScrollRect.StopMovement();
+
+        Canvas.ForceUpdateCanvases();
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate(descriptionText.rectTransform);
+
+        Canvas.ForceUpdateCanvases();
+
+        descriptionScrollRect.verticalNormalizedPosition = 1f;
     }
 
     public void CloseInspection()
