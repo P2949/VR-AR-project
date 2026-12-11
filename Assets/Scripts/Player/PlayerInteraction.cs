@@ -14,6 +14,9 @@ public class PlayerInteraction : MonoBehaviour
     [SerializeField, Min(0.1f)]
     private float interactionDistance = 6f;
 
+    [SerializeField]
+    private InspectionController inspectionController;
+
     [Header("Focus Feedback")]
     [SerializeField]
     private Image focusReticle;
@@ -47,6 +50,9 @@ public class PlayerInteraction : MonoBehaviour
     private bool IsPlaying =>
         GameManager.Instance == null || GameManager.Instance.State == GameState.Playing;
 
+    private bool IsInspectionBlockingInput =>
+        inspectionController != null && inspectionController.BlocksGameplayInput;
+
     private void Awake()
     {
         if (playerCamera == null)
@@ -59,7 +65,7 @@ public class PlayerInteraction : MonoBehaviour
 
     private void Update()
     {
-        if (!IsPlaying || playerCamera == null)
+        if (!IsPlaying || playerCamera == null || IsInspectionBlockingInput)
         {
             SetFocus(null);
             return;
@@ -72,7 +78,7 @@ public class PlayerInteraction : MonoBehaviour
 
         TryInteract();
 
-        if (!IsPlaying)
+        if (!IsPlaying || IsInspectionBlockingInput)
         {
             SetFocus(null);
         }
