@@ -9,32 +9,56 @@ public class RoomPuzzleCoordinator : MonoBehaviour
 
     [Header("Room Progression")]
     [SerializeField]
+    private MaintenanceCompartment maintenanceCompartment;
+
+    [SerializeField]
     private ExitDoor exitDoor;
 
-    private bool exitUnlocked;
+    private bool initialized;
 
-    private void OnEnable()
+    private void Start()
     {
-        if (authorizationPuzzle == null || exitDoor == null)
+        if (authorizationPuzzle == null || maintenanceCompartment == null || exitDoor == null)
         {
             Debug.LogError("RoomPuzzleCoordinator references are incomplete.", this);
 
             return;
         }
 
-        authorizationPuzzle.Solved += HandlePuzzleSolved;
+        initialized = true;
+
+        SubscribeToEvents();
 
         authorizationPuzzle.SetAvailable(true);
 
         EvaluateProgression();
     }
 
+    private void OnEnable()
+    {
+        if (!initialized)
+            return;
+
+        SubscribeToEvents();
+
+        EvaluateProgression();
+    }
+
     private void OnDisable()
     {
-        if (authorizationPuzzle != null)
-        {
-            authorizationPuzzle.Solved -= HandlePuzzleSolved;
-        }
+        if (!initialized)
+            return;
+
+        authorizationPuzzle.Solved -= HandlePuzzleSolved;
+
+        maintenanceCompartment.Opened -= HandleCompartmentOpened;
+    }
+
+    private void SubscribeToEvents()
+    {
+        authorizationPuzzle.Solved += HandlePuzzleSolved;
+
+        maintenanceCompartment.Opened += HandleCompartmentOpened;
     }
 
     private void HandlePuzzleSolved(IPuzzle puzzle)
@@ -44,15 +68,21 @@ public class RoomPuzzleCoordinator : MonoBehaviour
         EvaluateProgression();
     }
 
+    private void HandleCompartmentOpened()
+    {
+        Debug.Log("Room coordinator received maintenance compartment opening.");
+
+        EvaluateProgression();
+    }
+
     private void EvaluateProgression()
     {
-        if (exitUnlocked || !authorizationPuzzle.IsSolved)
-            return;
+        if (authorizationPuzzle.IsSolved)
+        {
+            maintenanceCompartment.Unlock();
+        }
 
-        exitUnlocked = true;
-
-        exitDoor.Unlock();
-
-        Debug.Log("All required room puzzles completed.");
+        // Stage 4 intentionally does not unlock the exit.
+        // Emergency release routing will be integrated in Stage 5.
     }
 }
