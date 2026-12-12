@@ -7,6 +7,9 @@ public class RoomPuzzleCoordinator : MonoBehaviour
     [SerializeField]
     private PuzzleManager authorizationPuzzle;
 
+    [SerializeField]
+    private EmergencyReleasePuzzle emergencyReleasePuzzle;
+
     [Header("Room Progression")]
     [SerializeField]
     private MaintenanceCompartment maintenanceCompartment;
@@ -18,7 +21,12 @@ public class RoomPuzzleCoordinator : MonoBehaviour
 
     private void Start()
     {
-        if (authorizationPuzzle == null || maintenanceCompartment == null || exitDoor == null)
+        if (
+            authorizationPuzzle == null
+            || emergencyReleasePuzzle == null
+            || maintenanceCompartment == null
+            || exitDoor == null
+        )
         {
             Debug.LogError("RoomPuzzleCoordinator references are incomplete.", this);
 
@@ -50,6 +58,7 @@ public class RoomPuzzleCoordinator : MonoBehaviour
             return;
 
         authorizationPuzzle.Solved -= HandlePuzzleSolved;
+        emergencyReleasePuzzle.Solved -= HandlePuzzleSolved;
 
         maintenanceCompartment.Opened -= HandleCompartmentOpened;
     }
@@ -57,6 +66,7 @@ public class RoomPuzzleCoordinator : MonoBehaviour
     private void SubscribeToEvents()
     {
         authorizationPuzzle.Solved += HandlePuzzleSolved;
+        emergencyReleasePuzzle.Solved += HandlePuzzleSolved;
 
         maintenanceCompartment.Opened += HandleCompartmentOpened;
     }
@@ -77,12 +87,24 @@ public class RoomPuzzleCoordinator : MonoBehaviour
 
     private void EvaluateProgression()
     {
-        if (authorizationPuzzle.IsSolved)
+        if (GameManager.Instance == null || GameManager.Instance.State != GameState.Playing)
+            return;
+
+        bool authorized = authorizationPuzzle.IsSolved;
+        if (authorized)
         {
             maintenanceCompartment.Unlock();
         }
 
-        // Stage 4 intentionally does not unlock the exit.
-        // Emergency release routing will be integrated in Stage 5.
+        bool maintenanceAccess = authorized && maintenanceCompartment.IsOpened;
+        emergencyReleasePuzzle.SetAvailable(maintenanceAccess);
+        if (!maintenanceAccess)
+            emergencyReleasePuzzle.ShowAccessRequirements(authorized);
+
+        if (maintenanceAccess && emergencyReleasePuzzle.IsSolved && !exitDoor.IsUnlocked)
+        {
+            exitDoor.Unlock();
+            Debug.Log("All required room puzzles solved; exit released.");
+        }
     }
 }
