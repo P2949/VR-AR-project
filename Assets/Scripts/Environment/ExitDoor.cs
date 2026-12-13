@@ -9,6 +9,9 @@ public class ExitDoor : MonoBehaviour, IInteractable
 
     private bool unlocked;
     private bool opened;
+    private InteractionPrompt interactionPrompt;
+
+    public bool IsUnlocked => unlocked;
 
     [SerializeField]
     private AudioSource openingAudio;
@@ -19,18 +22,34 @@ public class ExitDoor : MonoBehaviour, IInteractable
     private void Awake()
     {
         closedPosition = transform.localPosition;
+        interactionPrompt = GetComponent<InteractionPrompt>();
+        RefreshPrompt();
     }
 
     public void Unlock()
     {
+        if (unlocked)
+            return;
+
         unlocked = true;
+        RefreshPrompt();
 
         Debug.Log("Exit door unlocked.");
     }
 
+    private void RefreshPrompt()
+    {
+        if (interactionPrompt != null)
+            interactionPrompt.SetPrompt(unlocked ? "Open exit door" : "Exit door locked");
+    }
+
     public void Interact()
     {
-        if (opened)
+        if (
+            opened
+            || GameManager.Instance == null
+            || GameManager.Instance.State != GameState.Playing
+        )
             return;
 
         if (!unlocked)

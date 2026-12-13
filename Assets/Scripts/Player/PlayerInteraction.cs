@@ -44,6 +44,8 @@ public class PlayerInteraction : MonoBehaviour
 
     public float FocusDuration { get; private set; }
 
+    private InteractionPrompt currentPrompt;
+
     public event Action<MonoBehaviour> FocusEntered;
     public event Action<MonoBehaviour> FocusExited;
 
@@ -95,6 +97,7 @@ public class PlayerInteraction : MonoBehaviour
         else if (CurrentTarget != null)
         {
             FocusDuration += Time.deltaTime;
+            RefreshInteractionPrompt();
         }
     }
 
@@ -125,6 +128,8 @@ public class PlayerInteraction : MonoBehaviour
         MonoBehaviour previousTarget = CurrentTarget;
 
         CurrentTarget = target;
+        currentPrompt = target != null ? target.GetComponent<InteractionPrompt>() : null;
+
         FocusDuration = 0f;
 
         UpdateFocusFeedback();
@@ -168,9 +173,7 @@ public class PlayerInteraction : MonoBehaviour
 
         if (hasTarget)
         {
-            InteractionPrompt prompt = CurrentTarget.GetComponent<InteractionPrompt>();
-
-            interactionPromptText.text = prompt != null ? prompt.Prompt : "Interact";
+            RefreshInteractionPrompt();
 
             interactionPromptText.gameObject.SetActive(true);
         }
@@ -178,6 +181,19 @@ public class PlayerInteraction : MonoBehaviour
         {
             interactionPromptText.text = string.Empty;
             interactionPromptText.gameObject.SetActive(false);
+        }
+    }
+
+    private void RefreshInteractionPrompt()
+    {
+        if (interactionPromptText == null)
+            return;
+
+        string promptText = currentPrompt != null ? currentPrompt.Prompt : "Interact";
+
+        if (interactionPromptText.text != promptText)
+        {
+            interactionPromptText.text = promptText;
         }
     }
 
