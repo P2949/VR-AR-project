@@ -1033,6 +1033,7 @@ GameObject:
   - component: {fileID: 87998288}
   - component: {fileID: 87998287}
   - component: {fileID: 87998290}
+  - component: {fileID: 87998291}
   m_Layer: 0
   m_Name: Yellow_Wire
   m_TagString: Untagged
@@ -1154,6 +1155,19 @@ MonoBehaviour:
   side: 0
   selectionOutline: {fileID: 1904851992}
   connectionPoint: {fileID: 882959982}
+--- !u!114 &87998291
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 87998285}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6273c660c683b254bbdc3a8160e8cab6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InteractionPrompt
+  prompt: Yellow Wire
 --- !u!1 &92384779
 GameObject:
   m_ObjectHideFlags: 0
@@ -1452,6 +1466,7 @@ GameObject:
   - component: {fileID: 194104081}
   - component: {fileID: 194104080}
   - component: {fileID: 194104083}
+  - component: {fileID: 194104084}
   m_Layer: 0
   m_Name: Blue_Wire
   m_TagString: Untagged
@@ -1573,6 +1588,19 @@ MonoBehaviour:
   side: 0
   selectionOutline: {fileID: 1055121676}
   connectionPoint: {fileID: 2059891070}
+--- !u!114 &194104084
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 194104078}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6273c660c683b254bbdc3a8160e8cab6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InteractionPrompt
+  prompt: Blue Wire
 --- !u!1 &207147540
 GameObject:
   m_ObjectHideFlags: 0
@@ -1916,6 +1944,7 @@ GameObject:
   - component: {fileID: 231192843}
   - component: {fileID: 231192842}
   - component: {fileID: 231192845}
+  - component: {fileID: 231192846}
   m_Layer: 0
   m_Name: Yellow_Wire_R
   m_TagString: Untagged
@@ -2036,6 +2065,19 @@ MonoBehaviour:
   side: 1
   selectionOutline: {fileID: 0}
   connectionPoint: {fileID: 1095632398}
+--- !u!114 &231192846
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 231192840}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6273c660c683b254bbdc3a8160e8cab6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InteractionPrompt
+  prompt: Yellow Wire
 --- !u!1 &233313674
 GameObject:
   m_ObjectHideFlags: 0
@@ -8320,6 +8362,7 @@ GameObject:
   - component: {fileID: 1001270416}
   - component: {fileID: 1001270415}
   - component: {fileID: 1001270418}
+  - component: {fileID: 1001270419}
   m_Layer: 0
   m_Name: Red_Wire_R
   m_TagString: Untagged
@@ -8440,6 +8483,19 @@ MonoBehaviour:
   side: 1
   selectionOutline: {fileID: 0}
   connectionPoint: {fileID: 1956389078}
+--- !u!114 &1001270419
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1001270413}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6273c660c683b254bbdc3a8160e8cab6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InteractionPrompt
+  prompt: Red Wire
 --- !u!1 &1004486778
 GameObject:
   m_ObjectHideFlags: 0
@@ -8453,6 +8509,7 @@ GameObject:
   - component: {fileID: 1004486781}
   - component: {fileID: 1004486780}
   - component: {fileID: 1004486783}
+  - component: {fileID: 1004486784}
   m_Layer: 0
   m_Name: Blue_Wire_R
   m_TagString: Untagged
@@ -8573,6 +8630,19 @@ MonoBehaviour:
   side: 1
   selectionOutline: {fileID: 0}
   connectionPoint: {fileID: 28269072}
+--- !u!114 &1004486784
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1004486778}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6273c660c683b254bbdc3a8160e8cab6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InteractionPrompt
+  prompt: Blue Wire
 --- !u!1 &1018827440
 GameObject:
   m_ObjectHideFlags: 0
@@ -10693,6 +10763,7 @@ GameObject:
   - component: {fileID: 1268394085}
   - component: {fileID: 1268394084}
   - component: {fileID: 1268394087}
+  - component: {fileID: 1268394088}
   m_Layer: 0
   m_Name: Red_Wire
   m_TagString: Untagged
@@ -10814,6 +10885,19 @@ MonoBehaviour:
   side: 0
   selectionOutline: {fileID: 919383789}
   connectionPoint: {fileID: 1725784714}
+--- !u!114 &1268394088
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1268394082}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6273c660c683b254bbdc3a8160e8cab6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InteractionPrompt
+  prompt: Red Wire
 --- !u!1 &1298814696
 GameObject:
   m_ObjectHideFlags: 0
@@ -11120,6 +11204,7 @@ GameObject:
   - component: {fileID: 1331568691}
   - component: {fileID: 1331568690}
   - component: {fileID: 1331568693}
+  - component: {fileID: 1331568694}
   m_Layer: 0
   m_Name: Purple_Wire_R
   m_TagString: Untagged
@@ -11240,6 +11325,19 @@ MonoBehaviour:
   side: 1
   selectionOutline: {fileID: 0}
   connectionPoint: {fileID: 1855635808}
+--- !u!114 &1331568694
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1331568688}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6273c660c683b254bbdc3a8160e8cab6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InteractionPrompt
+  prompt: Purple Wire
 --- !u!1 &1375737368
 GameObject:
   m_ObjectHideFlags: 0
@@ -18527,7 +18625,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d7194d5edb4def581ae98366b879a6d5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WirePuzzle
-  availableOnStart: 1
+  availableOnStart: 0
   requiredConnections: 4
   wireMaterial: {fileID: 2100000, guid: 467611d9f9d4e72f28257826813b1191, type: 2}
   connectionsParent: {fileID: 2084682692}
@@ -18755,6 +18853,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoomPuzzleCoordinator
   authorizationPuzzle: {fileID: 1799954899}
+  wirePuzzle: {fileID: 2048554349}
   emergencyReleasePuzzle: {fileID: 1788105722}
   maintenanceCompartment: {fileID: 2024497507}
   exitDoor: {fileID: 207147545}
@@ -18786,6 +18885,7 @@ GameObject:
   - component: {fileID: 2083097328}
   - component: {fileID: 2083097327}
   - component: {fileID: 2083097330}
+  - component: {fileID: 2083097331}
   m_Layer: 0
   m_Name: Purple_Wire
   m_TagString: Untagged
@@ -18907,6 +19007,19 @@ MonoBehaviour:
   side: 0
   selectionOutline: {fileID: 1933971377}
   connectionPoint: {fileID: 727786951}
+--- !u!114 &2083097331
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2083097325}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6273c660c683b254bbdc3a8160e8cab6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InteractionPrompt
+  prompt: Purple Wire
 --- !u!1 &2084682691
 GameObject:
   m_ObjectHideFlags: 0

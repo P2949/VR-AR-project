@@ -8,6 +8,9 @@ public class RoomPuzzleCoordinator : MonoBehaviour
     private PuzzleManager authorizationPuzzle;
 
     [SerializeField]
+    private WirePuzzle wirePuzzle;
+
+    [SerializeField]
     private EmergencyReleasePuzzle emergencyReleasePuzzle;
 
     [Header("Room Progression")]
@@ -23,12 +26,16 @@ public class RoomPuzzleCoordinator : MonoBehaviour
     {
         if (
             authorizationPuzzle == null
+            || wirePuzzle == null
             || emergencyReleasePuzzle == null
             || maintenanceCompartment == null
             || exitDoor == null
         )
         {
-            Debug.LogError("RoomPuzzleCoordinator references are incomplete.", this);
+            Debug.LogError(
+                "RoomPuzzleCoordinator references are incomplete.",
+                this
+            );
 
             return;
         }
@@ -58,6 +65,7 @@ public class RoomPuzzleCoordinator : MonoBehaviour
             return;
 
         authorizationPuzzle.Solved -= HandlePuzzleSolved;
+        wirePuzzle.Solved -= HandlePuzzleSolved;
         emergencyReleasePuzzle.Solved -= HandlePuzzleSolved;
 
         maintenanceCompartment.Opened -= HandleCompartmentOpened;
@@ -66,6 +74,7 @@ public class RoomPuzzleCoordinator : MonoBehaviour
     private void SubscribeToEvents()
     {
         authorizationPuzzle.Solved += HandlePuzzleSolved;
+        wirePuzzle.Solved += HandlePuzzleSolved;
         emergencyReleasePuzzle.Solved += HandlePuzzleSolved;
 
         maintenanceCompartment.Opened += HandleCompartmentOpened;
@@ -73,38 +82,71 @@ public class RoomPuzzleCoordinator : MonoBehaviour
 
     private void HandlePuzzleSolved(IPuzzle puzzle)
     {
-        Debug.Log($"Room coordinator received puzzle completion: {puzzle.GetType().Name}");
+        Debug.Log(
+            $"Room coordinator received puzzle completion: " +
+            $"{puzzle.GetType().Name}"
+        );
 
         EvaluateProgression();
     }
 
     private void HandleCompartmentOpened()
     {
-        Debug.Log("Room coordinator received maintenance compartment opening.");
+        Debug.Log(
+            "Room coordinator received maintenance compartment opening."
+        );
 
         EvaluateProgression();
     }
 
     private void EvaluateProgression()
     {
-        if (GameManager.Instance == null || GameManager.Instance.State != GameState.Playing)
+        if (
+            GameManager.Instance == null
+            || GameManager.Instance.State != GameState.Playing
+        )
             return;
 
         bool authorized = authorizationPuzzle.IsSolved;
+
         if (authorized)
         {
             maintenanceCompartment.Unlock();
         }
 
-        bool maintenanceAccess = authorized && maintenanceCompartment.IsOpened;
-        emergencyReleasePuzzle.SetAvailable(maintenanceAccess);
-        if (!maintenanceAccess)
-            emergencyReleasePuzzle.ShowAccessRequirements(authorized);
+        bool maintenanceAccess =
+        authorized && maintenanceCompartment.HasBeenOpened;
 
-        if (maintenanceAccess && emergencyReleasePuzzle.IsSolved && !exitDoor.IsUnlocked)
+        wirePuzzle.SetAvailable(maintenanceAccess);
+
+        bool powerRestored = wirePuzzle.IsSolved;
+
+        bool emergencyAccess =
+            maintenanceAccess && powerRestored;
+
+        emergencyReleasePuzzle.SetAvailable(emergencyAccess);
+
+        if (!maintenanceAccess)
+        {
+            emergencyReleasePuzzle.ShowAccessRequirements(authorized);
+        }
+        else if (!powerRestored)
+        {
+            emergencyReleasePuzzle.ShowPowerRequired();
+        }
+
+        if (
+            maintenanceAccess
+            && powerRestored
+            && emergencyReleasePuzzle.IsSolved
+            && !exitDoor.IsUnlocked
+        )
         {
             exitDoor.Unlock();
-            Debug.Log("All required room puzzles solved; exit released.");
+
+            Debug.Log(
+                "All required room puzzles solved; exit released."
+            );
         }
     }
 }

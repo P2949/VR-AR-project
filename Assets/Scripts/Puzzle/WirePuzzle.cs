@@ -5,7 +5,7 @@ using UnityEngine.Events;
 public class WirePuzzle : MonoBehaviour, IPuzzle
 {
     [Header("Puzzle Settings")]
-    [SerializeField] private bool availableOnStart = true;
+    [SerializeField] private bool availableOnStart = false;
     [SerializeField] private int requiredConnections = 4;
 
     [Header("Wire Visuals")]
@@ -25,9 +25,9 @@ public class WirePuzzle : MonoBehaviour, IPuzzle
     private WireEndpoint selectedWire;
     private int connectedWires = 0;
 
-    private void Start()
+    private void Awake()
     {
-        SetAvailable(availableOnStart);
+    SetAvailable(availableOnStart);
     }
 
     public void SetAvailable(bool available)

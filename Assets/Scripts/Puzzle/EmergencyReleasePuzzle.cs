@@ -142,7 +142,16 @@ public class EmergencyReleasePuzzle : MonoBehaviour, IPuzzle
         else
             ShowOffline();
     }
+    public void ShowPowerRequired()
+{
+    if (IsAvailable || IsSolved)
+        return;
 
+    SetStatus(
+        "POWER SUPPLY OFFLINE\nCONNECT ALL FOUR WIRES",
+        neutralColor
+    );
+}
     private void ShowOffline() =>
         SetStatus("AUTHORIZATION REQUIRED\nOPEN MAINTENANCE COMPARTMENT", neutralColor);
 

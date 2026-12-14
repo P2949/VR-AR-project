@@ -12,6 +12,7 @@ public class MaintenanceCompartment : MonoBehaviour, IInteractable
         Unlocked,
         Opening,
         Opened,
+        Closing
     }
 
     [Header("Compartment Geometry")]
@@ -58,6 +59,8 @@ public class MaintenanceCompartment : MonoBehaviour, IInteractable
 
     public bool IsOpened => State == CompartmentState.Opened;
 
+    public bool HasBeenOpened { get; private set; }
+
     public event Action Opened;
 
     private Quaternion closedRotation;
@@ -69,7 +72,8 @@ public class MaintenanceCompartment : MonoBehaviour, IInteractable
     private float denialEndTime = -1f;
 
     private bool IsPlaying =>
-        GameManager.Instance != null && GameManager.Instance.State == GameState.Playing;
+        GameManager.Instance != null &&
+        GameManager.Instance.State == GameState.Playing;
 
     private void Awake()
     {
@@ -87,7 +91,8 @@ public class MaintenanceCompartment : MonoBehaviour, IInteractable
 
         closedRotation = doorHinge.localRotation;
 
-        openedRotation = closedRotation * Quaternion.Euler(0f, openingAngle, 0f);
+        openedRotation = closedRotation *
+            Quaternion.Euler(0f, openingAngle, 0f);
 
         SetState(CompartmentState.Locked);
     }
@@ -99,7 +104,8 @@ public class MaintenanceCompartment : MonoBehaviour, IInteractable
 
         if (!IsPlaying)
         {
-            if (interactionAudio != null && interactionAudio.isPlaying)
+            if (interactionAudio != null &&
+                interactionAudio.isPlaying)
             {
                 interactionAudio.Stop();
             }
@@ -107,7 +113,8 @@ public class MaintenanceCompartment : MonoBehaviour, IInteractable
             return;
         }
 
-        if (State == CompartmentState.Locked && denialEndTime >= 0f)
+        if (State == CompartmentState.Locked &&
+            denialEndTime >= 0f)
         {
             if (Time.time >= denialEndTime)
             {
@@ -120,11 +127,17 @@ public class MaintenanceCompartment : MonoBehaviour, IInteractable
         {
             UpdateOpening();
         }
+        else if (State == CompartmentState.Closing)
+        {
+            UpdateClosing();
+        }
     }
 
     public void Unlock()
     {
-        if (!configured || !isActiveAndEnabled || State != CompartmentState.Locked)
+        if (!configured ||
+            !isActiveAndEnabled ||
+            State != CompartmentState.Locked)
         {
             return;
         }
@@ -151,8 +164,16 @@ public class MaintenanceCompartment : MonoBehaviour, IInteractable
                 BeginOpening();
                 break;
 
-            case CompartmentState.Opening:
             case CompartmentState.Opened:
+                BeginClosing();
+                break;
+
+            case CompartmentState.Opening:
+                BeginClosing();
+                break;
+
+            case CompartmentState.Closing:
+                BeginOpening();
                 break;
         }
     }
@@ -188,12 +209,18 @@ public class MaintenanceCompartment : MonoBehaviour, IInteractable
             openingSpeed * Time.deltaTime
         );
 
-        if (Quaternion.Angle(doorHinge.localRotation, openedRotation) > 0.1f)
+        if (Quaternion.Angle(
+            doorHinge.localRotation,
+            openedRotation) > 0.1f)
+        {
             return;
+        }
 
         doorHinge.localRotation = openedRotation;
 
         compartmentContents.SetActive(true);
+
+        HasBeenOpened = true;
 
         Physics.SyncTransforms();
 
@@ -202,6 +229,39 @@ public class MaintenanceCompartment : MonoBehaviour, IInteractable
         Debug.Log("Maintenance compartment opened.");
 
         Opened?.Invoke();
+    }
+
+    private void BeginClosing()
+    {
+        SetState(CompartmentState.Closing);
+
+        PlayClip(openingClip);
+
+        Debug.Log("Maintenance compartment closing.");
+    }
+
+    private void UpdateClosing()
+    {
+        doorHinge.localRotation = Quaternion.RotateTowards(
+            doorHinge.localRotation,
+            closedRotation,
+            openingSpeed * Time.deltaTime
+        );
+
+        if (Quaternion.Angle(
+            doorHinge.localRotation,
+            closedRotation) > 0.1f)
+        {
+            return;
+        }
+
+        doorHinge.localRotation = closedRotation;
+
+        Physics.SyncTransforms();
+
+        SetState(CompartmentState.Unlocked);
+
+        Debug.Log("Maintenance compartment closed.");
     }
 
     private void SetState(CompartmentState newState)
@@ -216,23 +276,43 @@ public class MaintenanceCompartment : MonoBehaviour, IInteractable
         switch (State)
         {
             case CompartmentState.Locked:
-                interactionPrompt.SetPrompt("Maintenance compartment locked");
+                interactionPrompt.SetPrompt(
+                    "Maintenance compartment locked"
+                );
+
                 SetStatus("LOCKED", lockedColor);
                 break;
 
             case CompartmentState.Unlocked:
-                interactionPrompt.SetPrompt("Open maintenance compartment");
+                interactionPrompt.SetPrompt(
+                    "Open maintenance compartment"
+                );
+
                 SetStatus("UNLOCKED", unlockedColor);
                 break;
 
             case CompartmentState.Opening:
-                interactionPrompt.SetPrompt("Opening compartment...");
+                interactionPrompt.SetPrompt(
+                    "Close maintenance compartment"
+                );
+
                 SetStatus("OPENING", openingColor);
                 break;
 
             case CompartmentState.Opened:
-                interactionPrompt.SetPrompt("Compartment open");
+                interactionPrompt.SetPrompt(
+                    "Close maintenance compartment"
+                );
+
                 SetStatus("OPEN", unlockedColor);
+                break;
+
+            case CompartmentState.Closing:
+                interactionPrompt.SetPrompt(
+                    "Open maintenance compartment"
+                );
+
+                SetStatus("CLOSING", openingColor);
                 break;
         }
     }
@@ -260,7 +340,10 @@ public class MaintenanceCompartment : MonoBehaviour, IInteractable
             || interactionPrompt == null
         )
         {
-            Debug.LogError("Maintenance compartment references are incomplete.", this);
+            Debug.LogError(
+                "Maintenance compartment references are incomplete.",
+                this
+            );
 
             return false;
         }
@@ -271,7 +354,10 @@ public class MaintenanceCompartment : MonoBehaviour, IInteractable
             || compartmentContents.transform.IsChildOf(doorHinge)
         )
         {
-            Debug.LogError("Maintenance compartment hierarchy is invalid.", this);
+            Debug.LogError(
+                "Maintenance compartment hierarchy is invalid.",
+                this
+            );
 
             return false;
         }
